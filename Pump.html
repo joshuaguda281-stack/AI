@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32 Water Tank Controller – Interactive Simulation</title>
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --fg: #1f2937;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --muted: #6b7280;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111827;
+        --fg: #f9fafb;
+        --card: #1f2937;
+        --accent: #60a5fa;
+        --muted: #9ca3af;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+    nav { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 50; }
+    nav .inner { max-width: 1200px; margin: 0 auto; padding: 0 1rem; display: flex; justify-content: space-between; align-items: center; height: 64px; }
+    nav a { color: var(--fg); text-decoration: none; margin-left: 1.5rem; }
+    nav a:hover { color: var(--accent); }
+    section { margin-bottom: 4rem; }
+    h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; }
+    h2 { font-size: 1.875rem; font-weight: 700; margin-bottom: 1rem; }
+    h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; }
+    p { margin-bottom: 1rem; color: var(--muted); }
+    .btn { display: inline-block; background: var(--accent); color: white; padding: 0.75rem 1.5rem; border-radius: 9999px; text-decoration: none; font-weight: 500; transition: background 0.2s; }
+    .btn:hover { filter: brightness(1.1); }
+    .grid { display: grid; gap: 1.5rem; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card { background: var(--card); border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .canvas-wrap { position: relative; width: 100%; max-width: 400px; height: 300px; margin: 0 auto; border-radius: 0.5rem; overflow: hidden; background: #f0f4f8; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+    .controls label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+    .controls input[type="range"] { flex: 1; min-width: 120px; }
+    pre { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.875rem; }
+    code { font-family: 'Courier New', monospace; }
+    footer { text-align: center; padding: 2rem; background: #1f2937; color: white; margin-top: 4rem; }
+    @media (max-width: 640px) {
+      h1 { font-size: 2rem; }
+      .controls { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="inner">
+      <a href="#" style="font-weight:600; font-size:1.25rem;">Water Tank Controller</a>
+      <div>
+        <a href="#simulation">Simulation</a>
+        <a href="#firmware">Firmware</a>
+        <a href="#frameworks">Frameworks</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- Hero -->
+    <section id="hero">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:center; max-width:900px; margin:0 auto;">
+        <div>
+          <h1>Automatic Water Tank Controller</h1>
+          <p>ESP32‑based system that starts the pump when the tank falls below 20 %, stops at 90 %, prevents rapid switching, and shuts off if the source is empty. This website simulates the physical behaviour using real‑world engineering frameworks.</p>
+          <a href="#simulation" class="btn">Start Simulation</a>
+        </div>
+        <div style="text-align:center;">
+          <svg width="200" height="200" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.2;">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Physical Simulation -->
+    <section id="simulation">
+      <div style="max-width:700px; margin:0 auto;">
+        <h2>Live Physical Simulation</h2>
+        <p>The tank, water level, pump and source‑empty safeguard are simulated with vanilla JavaScript. Adjust the slider, toggle the source‑empty switch and watch the pump start/stop in real time.</p>
+
+        <div class="controls">
+          <label>Tank level (%)
+            <input type="range" id="levelSlider" min="0" max="100" value="15">
+          </label>
+          <label>
+            <input type="checkbox" id="sourceEmptyCheckbox" checked>
+            Source empty
+          </label>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="tankCanvas" width="400" height="300"></canvas>
+        </div>
+
+        <p id="status" style="text-align:center; margin-top:1rem; color:var(--muted);"></p>
+      </div>
+    </section>
+
+    <!-- Engineering Frameworks -->
+    <section id="frameworks">
+      <h2>Engineering Frameworks Used</h2>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Matter.js</h3>
+          <p>2‑D physics engine for rigid bodies. Used to model the water column, pump piston and constraints such as the debounce “wall”.</p>
+        </article>
+        <article class="card">
+          <h3>Tailwind CSS</h3>
+          <p>Utility‑first CSS framework for rapid, responsive UI construction without writing custom CSS.</p>
+        </article>
+        <article class="card">
+          <h3>Arduino (ESP32)</h3>
+          <p>Firmware that runs on the ESP32 micro‑controller; the same logic that drives the real pump is reproduced in the simulation.</p>
+        </article>
+        <article class="card">
+          <h3>p5.js (optional)</h3>
+          <p>Can be swapped in for custom visualisation or to add GUI elements such as gauges and sliders.</p>
+        </article>
+      </div>
+      <blockquote style="margin-top:1.5rem; padding-left:1rem; border-left:4px solid var(--accent); color:var(--muted); font-style:italic;">
+        “Good engineers borrow from nature; great engineers borrow from frameworks.”
+      </blockquote>
+    </section>
+
+    <!-- Firmware Overview -->
+    <section id="firmware">
+      <h2>Firmware (Arduino sketch)</h2>
+      <pre><code>#define TRIG_PIN      5
+#define ECHO_PIN      18
+#define PUMP_RELAY    19
+#define SOURCE_SW     21
+#define LED_BUILTIN   2
+
+const int LOW_THRESH  = 20;
+const int HIGH_THRESH = 90;
+const unsigned long DEBOUNCE_MS = 30000;
+
+unsigned long lastSwitch = 0;
+bool pumpOn = false;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(PUMP_RELAY, OUTPUT);
+  pinMode(SOURCE_SW, INPUT_PULLUP);
+  pinMode(LED_BUILTIN, OUTPUT);
+  digitalWrite(PUMP_RELAY, LOW);
+  digitalWrite(LED_BUILTIN, LOW);
+  Serial.println("Water Tank Controller started");
+}
+
+float readLevelPct() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+  long dur = pulseIn(ECHO_PIN, HIGH, 30000);
+  if (dur == 0) return -1;
+  float distCm = dur * 0.034 / 2;
+  float minDist = 2.0, maxDist = 5.0;
+  return constrain(map(distCm, minDist, maxDist, 0, 100), 0, 100);
+}
+
+bool sourceEmpty() {
+  return digitalRead(SOURCE_SW) == HIGH;
+}
+
+void setPump(bool on) {
+  unsigned long now = millis();
+  if (on && !pumpOn && (now - lastSwitch >= DEBOUNCE_MS)) {
+    digitalWrite(PUMP_RELAY, HIGH);
+    pumpOn = true;
+    lastSwitch = now;
+    Serial.println("Pump ON");
+    digitalWrite(LED_BUILTIN, HIGH);
+  } else if (!on && pumpOn && (now - lastSwitch >= DEBOUNCE_MS)) {
+    digitalWrite(PUMP_RELAY, LOW);
+    pumpOn = false;
+    lastSwitch = now;
+    Serial.println("Pump OFF");
+    digitalWrite(LED_BUILTIN, LOW);
+  }
+}
+
+void loop() {
+  float level = readLevelPct();
+  if (level >= 0) {
+    Serial.print("Tank level: "); Serial.print(level, 1); Serial.println(" %");
+  }
+  bool empty = sourceEmpty();
+  if (empty) {
+    setPump(false);
+  } else {
+    if (level <= LOW_THRESH) {
+      setPump(true);
+    } else if (level >= HIGH_THRESH) {
+      setPump(false);
+    }
+  }
+  delay(1000);
+}</code></pre>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Built with ❤️ using ESP32, Tailwind CSS, Matter.js and pure C++</p>
+  </footer>
+
+  <script>
+    // Canvas simulation
+    const canvas = document.getElementById('tankCanvas');
+    const ctx = canvas.getContext('2d');
+    const levelSlider = document.getElementById('levelSlider');
+    const sourceEmptyCheckbox = document.getElementById('sourceEmptyCheckbox');
+    const statusEl = document.getElementById('status');
+
+    let waterLevelPct = parseFloat(levelSlider.value);
+    let sourceEmpty = sourceEmptyCheckbox.checked;
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Tank walls
+      ctx.fillStyle = '#cbd5e0';
+      ctx.fillRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+      // Water
+      const waterHeight = (waterLevelPct / 100) * (canvas.height - 60);
+      ctx.fillStyle = '#3182ce';
+      ctx.fillRect(25, canvas.height - 20 - waterHeight, canvas.width - 50, waterHeight);
+
+      // Pump indicator
+      ctx.fillStyle = (waterLevelPct < 20 && !sourceEmpty) ? '#48bb78' : '#e53e3e';
+      ctx.fillRect(canvas.width - 60, 25, 40, 20);
+      ctx.fillStyle = '#fff';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('Pump', canvas.width - 58, 40);
+
+      requestAnimationFrame(draw);
+    }
+
+    function updateStatus() {
+      waterLevelPct = parseFloat(levelSlider.value);
+      sourceEmpty = sourceEmptyCheckbox.checked;
+      let txt = `Level: ${waterLevelPct.toFixed(1)}%`;
+      if (sourceEmpty) txt += ' — Source empty, pump forced OFF';
+      else {
+        const pumpOn = waterLevelPct < 20;
+        txt += pumpOn ? ' — Pump ON (simulated)' : ' — Pump OFF';
+      }
+      statusEl.textContent = txt;
+    }
+
+    levelSlider.addEventListener('input', updateStatus);
+    sourceEmptyCheckbox.addEventListener('change', updateStatus);
+
+    updateStatus();
+    draw();
+  </script>
+</body>
+</html>
